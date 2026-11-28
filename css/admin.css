@@ -1,0 +1,30 @@
+/* ===== GIAO DIỆN CHUNG CHO CÁC TRANG ADMIN ===== */
+:root { --accent: var(--navy); }
+body { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: var(--navy); color: #fff; padding: 22px 0; position: fixed; height: 100%; overflow-y: auto; }
+.sidebar h2 { text-align: center; margin: 0 0 28px; font-size: 18px; color: #fff; letter-spacing: 2px; font-weight: 600; }
+.sidebar ul { list-style: none; margin: 0; padding: 0; }
+.sidebar ul li a { display: block; padding: 14px 25px; color: #dbe5f1; transition: .2s; font-size: 15px; }
+.sidebar ul li a:hover, .sidebar ul li a.active { background: var(--navy-dark); color: #fff; }
+.sidebar ul li a i { margin-right: 10px; }
+.main-content { margin-left: 250px; flex: 1; padding: 30px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; background: #fff; border: 1px solid var(--border); padding: 14px 24px; border-radius: 10px; }
+.header h2 { margin: 0; font-size: 20px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 26px; }
+.stat-card { background: #fff; border: 1px solid var(--border); padding: 20px; border-radius: 10px; display: flex; align-items: center; }
+.stat-card i { font-size: 32px; color: var(--navy); margin-right: 18px; }
+.stat-card h4 { margin: 0 0 4px; font-size: 14px; color: var(--muted); font-weight: 400; }
+.stat-card p { margin: 0; font-size: 20px; font-weight: 600; color: var(--navy); }
+.content-block { background: #fff; border: 1px solid var(--border); padding: 24px; border-radius: 10px; margin-bottom: 26px; }
+.content-block h3 { margin: 0 0 18px; }
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; }
+.form-control { width: 100%; }
+.btn { padding: 8px 15px; }
+.btn-primary { background: var(--navy); }
+table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+table th, table td { padding: 12px 14px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; font-size: 14px; }
+table th { background: var(--navy-soft); color: var(--navy); font-weight: 600; }
+.img-thumb { width: 50px; height: 70px; object-fit: cover; border-radius: 4px; }
+ul.order-items-list { list-style: none; padding: 0; margin: 0; }
+ul.order-items-list li { font-size: 13px; border-bottom: 1px dashed var(--border); padding: 4px 0; color: var(--muted); }

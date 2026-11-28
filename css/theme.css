@@ -1,0 +1,68 @@
+/* ===== THEME DÙNG CHUNG: xanh navy + font nhẹ nhàng ===== */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600&display=swap');
+
+:root {
+    --navy: #1f3a5f;
+    --navy-dark: #162b47;
+    --navy-soft: #e9eff7;
+    --bg: #f5f7fa;
+    --text: #2f3e50;
+    --muted: #6f7e90;
+    --border: #dfe5ec;
+    --danger: #b64a4a;
+    --success: #3f7d5c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Nunito', 'Segoe UI', Arial, sans-serif;
+    font-weight: 400;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.5;
+}
+h1, h2, h3, h4 { font-weight: 600; color: var(--navy); }
+a { color: var(--navy); text-decoration: none; }
+a:hover { color: var(--navy-dark); }
+
+/* Header / nav / footer */
+header { background: var(--navy); color: #fff; text-align: center; padding: 24px; }
+header h1 { margin: 0; color: #fff; font-weight: 600; letter-spacing: 2px; }
+header p { margin: 6px 0 0; font-weight: 300; opacity: .85; }
+
+nav {
+    background: #fff; padding: 14px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 22px;
+}
+nav a { color: var(--text); font-weight: 600; font-size: 15px; }
+nav a:hover, nav a.current { color: var(--navy); }
+
+footer { background: var(--navy); color: #fff; text-align: center; padding: 18px; margin-top: 40px; font-weight: 300; }
+
+/* Form + nút */
+input, select, textarea {
+    font-family: inherit; font-size: 15px; color: var(--text);
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: #fff; outline: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--navy); box-shadow: 0 0 0 3px var(--navy-soft); }
+
+button, .btn {
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    padding: 10px 18px; border: 1px solid var(--navy); border-radius: 6px;
+    background: var(--navy); color: #fff; cursor: pointer; display: inline-block; transition: .2s;
+}
+button:hover, .btn:hover { background: var(--navy-dark); border-color: var(--navy-dark); color: #fff; }
+
+.btn-outline { background: #fff; color: var(--navy); }
+.btn-outline:hover { background: var(--navy-soft); color: var(--navy); }
+.btn-danger { background: #fff; color: var(--danger); border-color: var(--danger); }
+.btn-danger:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-soft { background: var(--navy-soft); color: var(--navy); border-color: var(--navy-soft); }
+.btn-soft:hover { background: #d9e4f1; color: var(--navy); border-color: #d9e4f1; }
+
+.card { background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.price { color: var(--navy); font-weight: 600; }
+.msg-error { color: var(--danger); }
+.msg-success { color: var(--success); }

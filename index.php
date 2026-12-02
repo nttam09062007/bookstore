@@ -37,25 +37,6 @@ if ($category != '') {
 $stmt->execute();
 $result = $stmt->get_result();
 
-// Lịch sử đơn hàng của tài khoản hiện tại
-$uid = (int) $_SESSION['id'];
-$orderStmt = $conn->prepare("SELECT o.id, o.hoten, o.sdt, o.diachi, o.total, o.status, o.created_at, oi.quantity, oi.price, b.name AS book_name FROM orders o LEFT JOIN order_items oi ON oi.order_id = o.id LEFT JOIN books b ON b.id = oi.book_id WHERE o.user_id = ? ORDER BY o.id DESC");
-$orderStmt->bind_param("i", $uid);
-$orderStmt->execute();
-$orderResult = $orderStmt->get_result();
-$orders = [];
-$counts = ['Chờ xử lý'=>0, 'Đang giao'=>0, 'Đã hoàn thành'=>0, 'Đã hủy'=>0];
-while ($r = $orderResult->fetch_assoc()) {
-    $id = (int)$r['id'];
-    if (!isset($orders[$id])) {
-        $r['status'] = $r['status'] ?? 'Chờ xử lý';
-        $orders[$id] = ['info'=>$r, 'items'=>[]];
-        if (isset($counts[$r['status']])) $counts[$r['status']]++;
-    }
-    if ($r['quantity'] !== null) $orders[$id]['items'][] = $r;
-}
-$orderStmt->close();
-function orderEscape($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 
 $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
 ?>
@@ -123,16 +104,6 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
         @media(max-width:600px) { .hero-art { display:none; } .perks { grid-template-columns:1fr; } .book-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; } .book { padding:10px; } .book img { height:170px; } .header form { flex-basis:100%; } .header input,.header select { width:100%; } }
         @media(prefers-reduced-motion:reduce) { .book { transition:none; } }
     
-        .orders-panel { margin:28px 0; padding:22px; background:white; border:1px solid var(--border); border-radius:18px; scroll-margin-top:20px; }
-        .orders-panel h2 { margin:0 0 8px; } .orders-panel p { margin:6px 0; }
-        .order-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:10px; margin:18px 0; }
-        .order-stat { background:#f1f5fa; padding:14px; border-radius:12px; } .order-stat strong { display:block; font-size:24px; color:#183a65; }
-        .order-card { border:1px solid #dce5ef; border-radius:12px; margin:12px 0; overflow:hidden; }
-        .order-card summary { cursor:pointer; padding:15px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; background:#f8fafc; }
-        .order-card summary .order-total { margin-left:auto; font-weight:bold; color:#b52c38; }
-        .order-status { padding:5px 10px; border-radius:20px; background:#e2e8f0; font-size:12px; font-weight:bold; }
-        .order-status.pending { background:#fff3d6; color:#805400; } .order-status.shipping { background:#dbeafe; color:#1d4ed8; } .order-status.done { background:#dcfce7; color:#166534; } .order-status.cancelled { background:#fee2e2; color:#991b1b; }
-        .order-detail { padding:16px; overflow-wrap:anywhere; } .order-table { width:100%; border-collapse:collapse; } .order-table th,.order-table td { padding:9px; border-bottom:1px solid #e2e8f0; text-align:left; } .order-table-wrap { overflow-x:auto; }
 
     </style>
 </head>
@@ -153,7 +124,6 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
     <ul><li><a href="index.php"><i class="fas fa-home"></i> Trang chủ</a></li><li><a href="index.php?filter=low#products"><i class="fas fa-tags"></i> Sách giá tốt</a></li></ul>
     <div class="group-title">Tài khoản</div>
     <ul>
-        <li><a href="#my-orders"><i class="fas fa-box"></i> Đơn hàng của tôi (<?= count($orders) ?>)</a></li>
         <li><a href="gio_hang.php"><i class="fas fa-shopping-cart"></i> Giỏ hàng</a></li>
         <?php if (($_SESSION['role'] ?? '') === 'admin') { ?>
             <li><a href="admin/admin_thongke.php"><i class="fas fa-user-shield"></i> Trang quản trị</a></li>
@@ -228,43 +198,6 @@ $cartCount = array_sum(array_column($_SESSION['cart'] ?? [], 'quantity'));
     </div>
 
 
-    <section class="orders-panel" id="my-orders">
-        <h2><i class="fas fa-box"></i> Đơn hàng của tôi</h2>
-        <p>Theo dõi lịch sử mua sách và tình trạng giao hàng.</p>
-        <div class="order-stats">
-            <div class="order-stat"><strong><?= count($orders) ?></strong>Tổng đơn hàng</div>
-            <?php foreach ($counts as $label => $count): ?>
-                <div class="order-stat"><strong><?= $count ?></strong><?= orderEscape($label) ?></div>
-            <?php endforeach; ?>
-        </div>
-        <?php if (!$orders): ?>
-            <p>Bạn chưa có đơn hàng nào.</p>
-        <?php endif; ?>
-        <?php foreach ($orders as $order): $o = $order['info'];
-            $statusClass = ['Chờ xử lý'=>'pending','Đang giao'=>'shipping','Đã hoàn thành'=>'done','Đã hủy'=>'cancelled'][$o['status']] ?? ''; ?>
-            <details class="order-card">
-                <summary>
-                    <strong>Đơn #<?= (int)$o['id'] ?></strong>
-                    <span><?= orderEscape($o['created_at']) ?></span>
-                    <span class="order-status <?= $statusClass ?>"><?= orderEscape($o['status']) ?></span>
-                    <span class="order-total"><?= number_format($o['total'],0,',','.') ?>đ</span>
-                    <span><i class="fas fa-chevron-down"></i> Chi tiết</span>
-                </summary>
-                <div class="order-detail">
-                    <p><strong>Người nhận:</strong> <?= orderEscape($o['hoten']) ?></p>
-                    <p><strong>Điện thoại:</strong> <?= orderEscape($o['sdt']) ?></p>
-                    <p><strong>Địa chỉ:</strong> <?= orderEscape($o['diachi']) ?></p>
-                    <p><strong>Thanh toán:</strong> Khi nhận hàng (COD)</p>
-                    <div class="order-table-wrap"><table class="order-table">
-                        <thead><tr><th>Tên sách</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
-                        <tbody><?php foreach ($order['items'] as $item): ?>
-                            <tr><td><?= orderEscape($item['book_name'] ?? 'Sách đã xóa') ?></td><td><?= (int)$item['quantity'] ?></td><td><?= number_format($item['price'],0,',','.') ?>đ</td><td><?= number_format($item['price']*$item['quantity'],0,',','.') ?>đ</td></tr>
-                        <?php endforeach; ?></tbody>
-                    </table></div>
-                </div>
-            </details>
-        <?php endforeach; ?>
-    </section>
 
     <footer>
         <p>© 2026 MỌT SÁCH - Nhà Sách Online</p>
